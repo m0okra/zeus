@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 输入数据目录（仅保留目录结构）
+dataraw/*
+!dataraw/.gitkeep
+
+# 输出目录（仅保留目录结构）
+output/*
+!output/.gitkeep
+
+# Demeter 发行版及应用运行时文件
+demeter-0.9.27/
+demeter/
+demeter.*
+
+# IDE/编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 运行时临时文件
+_dem_input.json
+_dem_script.pl

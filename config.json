@@ -1,0 +1,71 @@
+{
+    "_comment": "同步辐射数据处理配置 - 参考 demeter-0.9.27 Athena 参数",
+
+    "backend": "demeter",
+
+    "perl_path": "D:\\Program Files (x86)\\DemeterPerl\\perl\\bin\\perl.exe",
+
+    "elements": {
+        "Ni": {
+            "edge": "K",
+            "e0": 8333.0,
+            "z": 28
+        },
+        "Fe": {
+            "edge": "K",
+            "e0": 7112.0,
+            "z": 26
+        }
+    },
+
+    "bkg": {
+        "e0_method": "fraction",
+        "e0_fraction": 0.5,
+        "pre1": -150.0,
+        "pre2": -30.0,
+        "nor1": 150.0,
+        "nor2": -100.0,
+        "nnorm": 3,
+        "kw": 2,
+        "rbkg": 1.0,
+        "dk": 0.0,
+        "spl1": 0.0,
+        "spl2": 0.0,
+        "kwindow": "hanning",
+        "clamp1": 0,
+        "clamp2": 24,
+        "nclamp": 5,
+        "flatten": true,
+        "eshift": 0.0
+    },
+
+    "fft": {
+        "kmin": 3.0,
+        "kmax": -2.0,
+        "dk": 1.0,
+        "kwindow": "hanning",
+        "rmax_out": 10.0
+    },
+
+    "bft": {
+        "rmin": 1.0,
+        "rmax": 3.0,
+        "dr": 0.2,
+        "rwindow": "hanning"
+    },
+
+    "rebin": {
+        "pre": 10.0,
+        "xanes": 0.5,
+        "exafs": 0.05,
+        "emin": -30.0,
+        "emax": 50.0,
+        "width": 1
+    },
+
+    "output": {
+        "chik_out": "all",
+        "mark_as": "marked",
+        "npts": 0
+    }
+}
