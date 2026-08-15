@@ -24,13 +24,13 @@ def _datasets_from_prj(prj_path, cfg):
         used_names.add(name)
         energy = rec["energy"]
         xmu = rec["xmu"]
+        # 元素识别：优先按文件名匹配，
+        # 文件名无法识别时退化为按能量最近邻（find_edge）判断。
+        # 注意：不能用数据首点能量覆盖文件名识别结果——首点通常位于
+        # 吸收边前数百 eV，find_edge 最近邻会误判（如 Co K 边被当成 Pm L1）。
         elem_cfg = guess_element(name, energy=energy)
         if elem_cfg is None:
             elem_cfg = get_elem_cfg(energy)
-        else:
-            detected = get_elem_cfg(energy)
-            if detected["z"] != elem_cfg["z"]:
-                elem_cfg = detected
         bkg_cfg = cfg.get("bkg", {}).copy()
         fft_cfg = cfg.get("fft", {}).copy()
         bft_cfg = cfg.get("bft", {}).copy()
@@ -52,13 +52,13 @@ def _datasets_from_dataraw(cfg):
     for f in data_files:
         name = f.stem
         energy, xmu = read_data_file(f)
+        # 元素识别：优先按文件名匹配（与 Athena 一致），
+        # 文件名无法识别时退化为按能量最近邻（find_edge）判断。
+        # 注意：不能用数据首点能量覆盖文件名识别结果——首点通常位于
+        # 吸收边前数百 eV，find_edge 最近邻会误判（如 Co K 边被当成 Pm L1）。
         elem_cfg = guess_element(name, energy=energy)
         if elem_cfg is None:
             elem_cfg = get_elem_cfg(energy)
-        else:
-            detected = get_elem_cfg(energy)
-            if detected["z"] != elem_cfg["z"]:
-                elem_cfg = detected
         bkg_cfg = cfg.get("bkg", {}).copy()
         fft_cfg = cfg.get("fft", {}).copy()
         bft_cfg = cfg.get("bft", {}).copy()

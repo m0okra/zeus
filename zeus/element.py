@@ -229,21 +229,46 @@ _ELEM_PATTERN = re.compile(
     r')(?:[^a-z]|$)', re.IGNORECASE,
 )
 
+# 宽松模式：元素符号后紧跟大写字母或数字，即嵌入化合物名中的情况
+# （如 NiO 的 "Ni"、CoOOH 的 "Co"、Fe2O3 的 "Fe"）。
+# 无 IGNORECASE：只匹配大写开头的元素符号，避免把 "cobalt" 之类误判为 Co。
+_ELEM_PATTERN_LOOSE = re.compile(
+    r'(?:^|[^A-Za-z])('
+    r'H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|'
+    r'Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|'
+    r'Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|'
+    r'Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|'
+    r'U|Np|Pu|Am|Cm|Bk|Cf'
+    r')(?=[A-Z0-9])',
+)
+
+_SKIP_SYMS = frozenset(
+    "he be ne ar kr xe rn n o f c h p s b as se br sb te i at".split()
+)
+
 
 def guess_element_by_name(filename):
-    """Try to extract the absorbing atom from the file name."""
-    found = _ELEM_PATTERN.findall(filename)
-    for sym in found:
-        if sym.lower() in ("he", "be", "ne", "ar", "kr", "xe", "rn",
-                            "n", "o", "f", "c", "h", "p", "s", "b",
-                            "as", "se", "br", "sb", "te", "i", "at"):
-            continue
-        for z, rec in _ELAM_EDGES.items():
-            if rec[0] == sym:
-                edge = "K"
-                if (rec[3] is not None and rec[3] > 1000) or (rec[1] is not None and rec[1] > 1000):
+    """Try to extract the absorbing atom from the file name.
+
+    Two regex passes are tried:
+
+    1. strict -- the element symbol must be followed by a non-letter
+       (matches names like ``Co_1.0V``, ``Ni-1``, ``Co3O4``, ``Ni-K_...``);
+    2. loose -- the symbol must be followed by an uppercase letter or
+       digit, i.e. embedded in a compound name (``NiO``, ``CoOOH``,
+       ``Fe2O3``).
+    """
+    for pattern in (_ELEM_PATTERN, _ELEM_PATTERN_LOOSE):
+        found = pattern.findall(filename)
+        for sym in found:
+            if sym.lower() in _SKIP_SYMS:
+                continue
+            for z, rec in _ELAM_EDGES.items():
+                if rec[0] == sym:
                     edge = "K"
-                return {"sym": sym, "z": z, "edge": edge, "e0": rec[1]}
+                    if (rec[3] is not None and rec[3] > 1000) or (rec[1] is not None and rec[1] > 1000):
+                        edge = "K"
+                    return {"sym": sym, "z": z, "edge": edge, "e0": rec[1]}
     return None
 
 
